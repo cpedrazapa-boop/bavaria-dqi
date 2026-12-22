@@ -586,6 +586,21 @@ label{letter-spacing:.01em}
 @media(max-width:900px){.bx-kpis{grid-template-columns:repeat(2,1fr)}.bx-g2,.bx-g32{grid-template-columns:1fr}.bx-alerts{grid-template-columns:1fr}.bx-fr{grid-template-columns:88px 1fr 58px}}
 @media(max-width:520px){.bx-title{font-size:19px}.bx-k .v{font-size:25px}.bx-hero-r{width:100%;margin-left:0;justify-content:space-between}.bx-cv{height:210px}}
 
+
+.bx-mi{font-size:13px;color:var(--text2);line-height:1.5;margin-bottom:12px}
+.bx-mi.ok{color:#256B41;font-weight:600;display:flex;gap:8px;align-items:center}
+.bx-mrow{display:flex;align-items:center;gap:12px;padding:11px 12px;border:1px solid var(--border);border-radius:12px;margin-bottom:7px;cursor:pointer;background:var(--surface);transition:border-color .15s,background .15s}
+.bx-mrow:hover{border-color:#E30613}
+.bx-mrow:has(input:checked){border-color:#E30613;background:#FFF5F5}
+.bx-mrow.all{background:var(--bg);font-size:12.5px;font-weight:700;color:var(--text2)}
+.bx-mrow input[type=checkbox]{-webkit-appearance:checkbox;appearance:auto;width:20px;height:20px;min-width:20px;padding:0;margin:0;border-radius:4px;accent-color:#E30613;flex-shrink:0;box-shadow:none}
+.bx-mrow .mn{flex:1;display:flex;flex-direction:column;gap:2px;font-size:14px;color:var(--text)}
+.bx-mrow .mn small{font-size:11.5px;color:var(--text2);font-weight:500}
+.bx-badge{font-size:10.5px;font-weight:800;padding:4px 10px;border-radius:20px;background:#C8A84B26;color:#9A7B1F;white-space:nowrap}
+.bx-badge.ok{background:#2F7D4F1F;color:#256B41}
+.bx-msum{margin:12px 2px;font-size:13px;color:var(--text2)}
+.bx-acts button:disabled{opacity:.45;cursor:not-allowed}
+.bx-mmsg{margin-top:10px;font-size:12px;font-weight:600;color:var(--text2);min-height:16px}
 </style>
 </head>
 <body>
@@ -2178,10 +2193,11 @@ function reportesV(a){
       '<div class="bx-card"><div class="bx-ch"><div class="bx-ct"><i class="ti ti-user-star"></i>Responsables</div></div><div id="bxRkRes"></div></div>'+
       '<div class="bx-card"><div class="bx-ch"><div class="bx-ct"><i class="ti ti-truck"></i>Placas recurrentes</div></div><div id="bxRkPla"></div></div>'+
     '</div>'+
+    (isB()?'<div class="bx-card" id="bxMant"></div>':'')+
     '<div class="bx-card" id="bxTblCard">'+
       '<div class="bx-ch"><div class="bx-ct"><i class="ti ti-list-details"></i>Detalle de novedades <span class="bx-hint" id="bxCnt"></span></div>'+
       '<div class="bx-acts"><button style="background:linear-gradient(135deg,#2F7D4F,#256B41)" onclick="exportarExcel()"><i class="ti ti-file-spreadsheet"></i> Exportar</button>'+
-      (isB()?'<button id="btnBackupAll" style="background:linear-gradient(135deg,#C8A84B,#A88A2F)"><i class="ti ti-database-export"></i> Backup</button><button id="btnBackupFotos" style="background:linear-gradient(135deg,#185FA5,#124a82)"><i class="ti ti-photo-down"></i> Backup +20 días con fotos</button><button id="btnComprimirAntiguos" style="background:#6b7280"><i class="ti ti-photo-off"></i> Comprimir +20 días</button>':'')+
+      (isB()?'<button id="btnBackupAll" style="background:linear-gradient(135deg,#C8A84B,#A88A2F)"><i class="ti ti-database-export"></i> Backup (Excel)</button><button id="btnMant" style="background:#6b7280"><i class="ti ti-photo-cog"></i> Mantenimiento de fotos</button>':'')+
       '</div></div>'+
       '<div class="bx-tb-head"><input type="search" id="bxQ" placeholder="Buscar por placa, cliente, SKU, ID, responsable…"><select id="bxFM"></select><select id="bxFE"></select><span class="bx-flt" id="bxFlt"><span id="bxFltT"></span><button id="bxFltX" title="Quitar filtro">×</button></span></div>'+
       '<div class="rdb-scroll"><table class="rdb-table bx-tbl"><thead><tr id="bxTh"></tr></thead><tbody id="bxTb"></tbody></table></div>'+
@@ -2189,6 +2205,7 @@ function reportesV(a){
     '</div>'+
   '</div>';
   bxWire();
+  bxMantRender();
   bxFetch(false);
   if(bx.tick)clearInterval(bx.tick);
   bx.tick=setInterval(function(){var u=document.getElementById('bxUpd');if(!u){clearInterval(bx.tick);bx.tick=null;return;}u.textContent=bxUpdTxt();},30000);
@@ -2217,12 +2234,21 @@ function bxWire(){
       document.getElementById('bxQ').value='';bxFilters();bxTable();
       document.getElementById('bxTblCard').scrollIntoView({behavior:'smooth',block:'start'});return;
     }
+    if(e.target.closest('#btnMant')){var mb=document.getElementById('bxMant');if(mb)mb.scrollIntoView({behavior:'smooth',block:'start'});return;}
+    if(e.target.closest('#bxMScan')){bxMantScan();return;}
+    if(e.target.closest('#bxMBackup')){bxMantBackup();return;}
+    if(e.target.closest('#bxMComp')){bxMantCompress();return;}
     if(e.target.closest('#bxFltX')){bx.fRank=null;if(bx.scopeOpen){bx.scopeOpen=false;bx.fEst='';bxFilters();}bxTable();return;}
     var th=e.target.closest('[data-sk]');
     if(th){var k2=th.getAttribute('data-sk');bx.sort=bx.sort.k===k2?{k:k2,d:-bx.sort.d}:{k:k2,d:k2==='creadoEn'||k2==='cantidad'?-1:1};bxTable();return;}
     if(e.target.closest('#bxMoreBtn')){bx.show+=50;bxTable();return;}
     var tr=e.target.closest('tr[data-id]');
     if(tr){abrirNov(tr.getAttribute('data-id'));return;}
+  });
+  root.addEventListener('change',function(e){
+    var t=e.target;
+    if(t.id==='bxMAll'){Object.keys((bxM.scan&&bxM.scan.groups)||{}).forEach(function(k){bxM.sel[k]=t.checked;});bxMantRender();return;}
+    if(t.getAttribute&&t.getAttribute('data-mm')){bxM.sel[t.getAttribute('data-mm')]=t.checked;bxMantRender();}
   });
   var qi=document.getElementById('bxQ'),tm=null;
   qi.addEventListener('input',function(){clearTimeout(tm);tm=setTimeout(function(){bx.q=qi.value.trim().toLowerCase();bx.show=50;bxTable();},160);});
@@ -2398,7 +2424,10 @@ function bxCargarJSZip(cb){
   s.onerror=function(){mostrarToast('No se pudo cargar el compresor ZIP. Revisa tu conexión.');bxBackupBusy(false);};
   document.head.appendChild(s);
 }
-function bxBackupBusy(on){var b=document.getElementById('btnBackupFotos');if(b){b.disabled=on;b.style.opacity=on?.6:1;}}
+function bxBackupBusy(on){
+  var b=document.getElementById('btnBackupFotos');if(b){b.disabled=on;b.style.opacity=on?.6:1;}
+  if(!on&&bx.afterBackup){var fn=bx.afterBackup;bx.afterBackup=null;var ok=bx.backupOk;bx.backupOk=false;fn(ok);}
+}
 function bxSafe(s){return String(s||'').replace(/[^A-Za-z0-9 _.-]/g,'').trim().replace(/\s+/g,'_').slice(0,40)||'x';}
 function exportarBackupFotos(dias){
   dias=dias||20;
@@ -2417,7 +2446,7 @@ function exportarBackupFotos(dias){
   }).catch(function(e){mostrarToast('Error: '+e.message);bxBackupBusy(false);});
 }
 function bxArmarZips(casos,porZip,partes,i){
-  if(i>=partes){mostrarToast('✅ Respaldo listo: '+casos.length+' casos en '+partes+(partes>1?' archivos ZIP':' archivo ZIP')+'. Guárdalos antes de comprimir.');bxBackupBusy(false);return;}
+  if(i>=partes){mostrarToast('✅ Respaldo listo: '+casos.length+' casos en '+partes+(partes>1?' archivos ZIP':' archivo ZIP')+'. Guárdalos antes de comprimir.');bx.backupOk=true;bxBackupBusy(false);return;}
   var lote=casos.slice(i*porZip,(i+1)*porZip);
   mostrarToast('Armando ZIP '+(i+1)+' de '+partes+'...');
   setTimeout(function(){
@@ -2443,12 +2472,123 @@ function bxArmarZips(casos,porZip,partes,i){
       var fecha=new Date().toISOString().slice(0,10);
       var a=document.createElement('a');
       a.href=URL.createObjectURL(blob);
-      a.download='Bavaria_DQI_Respaldo_con_fotos_'+fecha+(partes>1?'_parte'+(i+1)+'de'+partes:'')+'.zip';
+      a.download='Bavaria_DQI_Respaldo_con_fotos_'+(bx.zipTag?bx.zipTag+'_':'')+fecha+(partes>1?'_parte'+(i+1)+'de'+partes:'')+'.zip';
       document.body.appendChild(a);a.click();document.body.removeChild(a);
       setTimeout(function(){URL.revokeObjectURL(a.href);},60000);
       setTimeout(function(){bxArmarZips(casos,porZip,partes,i+1);},900);
     }).catch(function(e){mostrarToast('Error armando el ZIP: '+e.message);bxBackupBusy(false);});
   },50);
+}
+
+
+// ── MANTENIMIENTO DE FOTOS POR MES ─────────────────────────
+// Muestra qué meses tienen casos (de más de 20 días) que aún guardan fotos,
+// permite elegir meses, descargar el respaldo y luego comprimir solo esos meses.
+var bxM={scan:null,sel:{},backed:{},busy:false,msg:''};
+var BX_MESES=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+function bxMKey(ts){var d=new Date(ts);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');}
+function bxMLabel(k){var p=k.split('-');return BX_MESES[+p[1]-1]+' '+p[0];}
+function bxMRange(k){var p=k.split('-');return [new Date(+p[0],+p[1]-1,1).getTime(),Math.min(new Date(+p[0],+p[1],1).getTime(),Date.now()-20*864e5)];}
+function bxHasFotos(n){return !!((n.fotos&&n.fotos.length)||(n.fotosOL&&n.fotosOL.length)||(n.fotosEntrega&&n.fotosEntrega.length));}
+function bxFotoBytes(n){var b=0;['fotos','fotosOL','fotosEntrega'].forEach(function(g){(n[g]||[]).forEach(function(u){if(typeof u==='string')b+=u.length*0.75;});});return b;}
+function bxMB(b){var m=b/1048576;return m<1?'menos de 1 MB':(m<10?m.toFixed(1):Math.round(m))+' MB';}
+function bxSelKeys(){return Object.keys(bxM.sel).filter(function(k){return bxM.sel[k]&&bxM.scan&&bxM.scan.groups[k];}).sort();}
+function bxMantScan(){
+  if(bxM.busy)return;
+  bxM.busy=true;bxM.msg='Revisando casos antiguos…';bxMantRender();
+  var limite=Date.now()-20*864e5;
+  window._getDocs(window._q(window._col(window._db,'novedades'),window._where('creadoEn','<',limite))).then(function(snap){
+    var g={};
+    snap.docs.forEach(function(d){var n=d.data();if(!n.creadoEn||!bxHasFotos(n))return;var k=bxMKey(n.creadoEn);(g[k]=g[k]||{n:0,bytes:0}).n++;g[k].bytes+=bxFotoBytes(n);});
+    bxM.scan={groups:g,t:Date.now()};bxM.sel={};bxM.busy=false;bxM.msg='';bxMantRender();
+  }).catch(function(e){bxM.busy=false;bxM.msg='Error: '+e.message;bxMantRender();});
+}
+// Trae (con fotos) los casos de los meses elegidos
+function bxMantFetch(keys){
+  var out=[];
+  return keys.reduce(function(p,k){
+    return p.then(function(){
+      var r=bxMRange(k);
+      return window._getDocs(window._q(window._col(window._db,'novedades'),window._where('creadoEn','>=',r[0]),window._where('creadoEn','<',r[1]))).then(function(snap){
+        snap.docs.forEach(function(d){var n=d.data();n._id=d.id;if(bxHasFotos(n))out.push(n);});
+      });
+    });
+  },Promise.resolve()).then(function(){return out.sort(function(a,b){return (a.creadoEn||0)-(b.creadoEn||0);});});
+}
+function bxMantBackup(){
+  var keys=bxSelKeys();if(!keys.length||bxM.busy)return;
+  if(!confirm('Se descargará un respaldo (ZIP) con datos y fotos de: '+keys.map(bxMLabel).join(', ')+'.\n\nEs mejor hacerlo desde un computador y con buena conexión. ¿Continuar?'))return;
+  bxM.busy=true;bxM.msg='Descargando casos de '+keys.length+(keys.length>1?' meses':' mes')+'…';bxMantRender();
+  bxMantFetch(keys).then(function(casos){
+    if(!casos.length){bxM.busy=false;bxM.msg='No se encontraron fotos en esos meses.';bxMantRender();return;}
+    bx.zipTag=keys.length===1?keys[0]:keys[0]+'_a_'+keys[keys.length-1];
+    bx.afterBackup=function(ok){bxM.busy=false;bxM.msg='';if(ok)keys.forEach(function(k){bxM.backed[k]=true;});bxMantRender();};
+    bxM.msg='Armando archivos ZIP…';bxMantRender();
+    bxCargarJSZip(function(){var POR=100;bxArmarZips(casos,POR,Math.ceil(casos.length/POR),0);});
+  }).catch(function(e){bxM.busy=false;bxM.msg='Error: '+e.message;bxMantRender();});
+}
+function bxMantCompress(){
+  var keys=bxSelKeys();if(!keys.length||bxM.busy)return;
+  var sin=keys.filter(function(k){return !bxM.backed[k];});
+  var msg=sin.length
+    ?'⚠️ NO has descargado el respaldo de: '+sin.map(bxMLabel).join(', ')+'.\n\nSi continúas, las fotos de '+keys.map(bxMLabel).join(', ')+' se borrarán PARA SIEMPRE.\n\n¿Seguro que quieres borrarlas sin respaldo?'
+    :'Se borrarán las fotos (no los datos) de: '+keys.map(bxMLabel).join(', ')+'.\nYa descargaste su respaldo. ¿Continuar?';
+  if(!confirm(msg))return;
+  bxM.busy=true;bxM.msg='Preparando…';bxMantRender();
+  bxMantFetch(keys).then(function(casos){
+    var total=casos.length,hechos=0,fallos=0,idx=0,activos=0;
+    return new Promise(function(res){
+      if(!total)return res({hechos:0,fallos:0});
+      function lanzar(){
+        while(activos<6&&idx<total){
+          (function(n){
+            activos++;
+            window._upd(window._doc(window._db,'novedades',n._id),{fotos:[],fotosOL:[],fotosEntrega:[]}).then(function(){
+              hechos++;
+              [bx.base,window._allNovs,novs].forEach(function(arr){(arr||[]).forEach(function(x){if(x._id===n._id){x._hasFotos=false;x.fotos=[];x.fotosOL=[];x.fotosEntrega=[];}});});
+            }).catch(function(){fallos++;}).then(function(){
+              activos--;bxM.msg='Comprimiendo… '+(hechos+fallos)+' de '+total;var el=document.getElementById('bxMMsg');if(el)el.textContent=bxM.msg;
+              if(hechos+fallos>=total)res({hechos:hechos,fallos:fallos});else lanzar();
+            });
+          })(casos[idx++]);
+        }
+      }
+      lanzar();
+    });
+  }).then(function(r){
+    if(!r.fallos)keys.forEach(function(k){delete bxM.scan.groups[k];delete bxM.sel[k];});
+    bxM.busy=false;bxM.msg=r.hechos+' casos comprimidos'+(r.fallos?' · '+r.fallos+' con error (vuelve a intentarlo)':' ✔');
+    mostrarToast(bxM.msg);bxMantRender();
+  }).catch(function(e){bxM.busy=false;bxM.msg='Error: '+e.message;bxMantRender();});
+}
+function bxMantRender(){
+  var box=document.getElementById('bxMant');if(!box)return;
+  var s=bxM.scan,body='';
+  var head='<div class="bx-ch"><div class="bx-ct"><i class="ti ti-photo-cog"></i>Mantenimiento de fotos</div><div class="bx-hint">Casos con más de 20 días que todavía guardan fotos</div></div>';
+  if(!s){
+    body='<div class="bx-mi">Revisa cuántas fotos antiguas hay pendientes por comprimir, agrupadas por mes.</div>'+
+      '<div class="bx-acts"><button id="bxMScan" style="background:linear-gradient(135deg,#E30613,#B80510)"'+(bxM.busy?' disabled':'')+'><i class="ti ti-search"></i> Revisar pendientes</button></div>';
+  }else{
+    var ks=Object.keys(s.groups).sort();
+    if(!ks.length)body='<div class="bx-mi ok"><i class="ti ti-circle-check"></i> Todo al día: no hay fotos antiguas pendientes por comprimir.</div><div class="bx-acts"><button id="bxMScan" style="background:#6b7280"'+(bxM.busy?' disabled':'')+'><i class="ti ti-refresh"></i> Volver a revisar</button></div>';
+    else{
+      var sel=bxSelKeys(),cn=0,by=0,allOn=sel.length===ks.length;
+      sel.forEach(function(k){cn+=s.groups[k].n;by+=s.groups[k].bytes;});
+      var tn=0,tb=0;ks.forEach(function(k){tn+=s.groups[k].n;tb+=s.groups[k].bytes;});
+      var allBacked=sel.length>0&&sel.every(function(k){return bxM.backed[k];});
+      body='<div class="bx-mi"><b>'+tn+' casos</b> en '+ks.length+(ks.length>1?' meses':' mes')+' tienen fotos pendientes (≈ '+bxMB(tb)+'). Elige los meses, descarga el respaldo y luego comprime.</div>'+
+        '<label class="bx-mrow all"><input type="checkbox" id="bxMAll"'+(allOn?' checked':'')+(bxM.busy?' disabled':'')+'> <span>Seleccionar todos</span></label>'+
+        ks.map(function(k){var g=s.groups[k];return '<label class="bx-mrow"><input type="checkbox" data-mm="'+k+'"'+(bxM.sel[k]?' checked':'')+(bxM.busy?' disabled':'')+'> <span class="mn"><b>'+bxMLabel(k)+'</b><small>'+g.n+' casos con fotos · ≈ '+bxMB(g.bytes)+'</small></span>'+
+          (bxM.backed[k]?'<span class="bx-badge ok"><i class="ti ti-check"></i> Respaldado</span>':'<span class="bx-badge">Sin respaldo</span>')+'</label>';}).join('')+
+        '<div class="bx-msum">'+(sel.length?'Seleccionado: <b>'+sel.length+(sel.length>1?' meses':' mes')+' · '+cn+' casos · ≈ '+bxMB(by)+'</b>':'Selecciona uno o más meses')+'</div>'+
+        '<div class="bx-acts">'+
+          '<button id="bxMBackup" style="background:linear-gradient(135deg,#185FA5,#124a82)"'+(!sel.length||bxM.busy?' disabled':'')+'><i class="ti ti-photo-down"></i> 1. Descargar respaldo</button>'+
+          '<button id="bxMComp" style="background:'+(allBacked?'linear-gradient(135deg,#2F7D4F,#256B41)':'#6b7280')+'"'+(!sel.length||bxM.busy?' disabled':'')+'><i class="ti ti-photo-off"></i> 2. Comprimir seleccionados</button>'+
+          '<button id="bxMScan" style="background:#fff;color:var(--text2);border:1px solid var(--border2)"'+(bxM.busy?' disabled':'')+'><i class="ti ti-refresh"></i> Revisar de nuevo</button>'+
+        '</div>';
+    }
+  }
+  box.innerHTML=head+body+'<div class="bx-mmsg" id="bxMMsg">'+bxE(bxM.msg)+'</div>';
 }
 
 function exportarBackup(){
