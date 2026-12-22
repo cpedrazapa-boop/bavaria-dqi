@@ -891,6 +891,8 @@ document.getElementById('contentArea').addEventListener('click', function(e){
   if(repBtn){reportesV(document.getElementById('contentArea'));return;}
   var backupBtn=e.target.closest('#btnBackupAll');
   if(backupBtn){exportarBackup();return;}
+  var bfBtn=e.target.closest('#btnBackupFotos');
+  if(bfBtn){exportarBackupFotos();return;}
   var comprimirBtn=e.target.closest('#btnComprimirAntiguos');
   if(comprimirBtn){comprimirAntiguos();return;}
   var masBtn=e.target.closest('#btnCargarMasNovs');
@@ -2179,7 +2181,7 @@ function reportesV(a){
     '<div class="bx-card" id="bxTblCard">'+
       '<div class="bx-ch"><div class="bx-ct"><i class="ti ti-list-details"></i>Detalle de novedades <span class="bx-hint" id="bxCnt"></span></div>'+
       '<div class="bx-acts"><button style="background:linear-gradient(135deg,#2F7D4F,#256B41)" onclick="exportarExcel()"><i class="ti ti-file-spreadsheet"></i> Exportar</button>'+
-      (isB()?'<button id="btnBackupAll" style="background:linear-gradient(135deg,#C8A84B,#A88A2F)"><i class="ti ti-database-export"></i> Backup</button><button id="btnComprimirAntiguos" style="background:#6b7280"><i class="ti ti-photo-off"></i> Comprimir +20 días</button>':'')+
+      (isB()?'<button id="btnBackupAll" style="background:linear-gradient(135deg,#C8A84B,#A88A2F)"><i class="ti ti-database-export"></i> Backup</button><button id="btnBackupFotos" style="background:linear-gradient(135deg,#185FA5,#124a82)"><i class="ti ti-photo-down"></i> Backup +20 días con fotos</button><button id="btnComprimirAntiguos" style="background:#6b7280"><i class="ti ti-photo-off"></i> Comprimir +20 días</button>':'')+
       '</div></div>'+
       '<div class="bx-tb-head"><input type="search" id="bxQ" placeholder="Buscar por placa, cliente, SKU, ID, responsable…"><select id="bxFM"></select><select id="bxFE"></select><span class="bx-flt" id="bxFlt"><span id="bxFltT"></span><button id="bxFltX" title="Quitar filtro">×</button></span></div>'+
       '<div class="rdb-scroll"><table class="rdb-table bx-tbl"><thead><tr id="bxTh"></tr></thead><tbody id="bxTb"></tbody></table></div>'+
@@ -2385,6 +2387,70 @@ function exportarExcel(){
   mostrarToast('Exportadas '+data.length+' novedades');
 }
 
+
+// ── BACKUP CON FOTOS (casos de más de N días) ──────────────
+// Genera uno o varios ZIP: cada uno trae un Excel con los datos y una carpeta por caso con sus fotos (.jpg).
+function bxCargarJSZip(cb){
+  if(window.JSZip){cb();return;}
+  var s=document.createElement('script');
+  s.src='https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js';
+  s.onload=cb;
+  s.onerror=function(){mostrarToast('No se pudo cargar el compresor ZIP. Revisa tu conexión.');bxBackupBusy(false);};
+  document.head.appendChild(s);
+}
+function bxBackupBusy(on){var b=document.getElementById('btnBackupFotos');if(b){b.disabled=on;b.style.opacity=on?.6:1;}}
+function bxSafe(s){return String(s||'').replace(/[^A-Za-z0-9 _.-]/g,'').trim().replace(/\s+/g,'_').slice(0,40)||'x';}
+function exportarBackupFotos(dias){
+  dias=dias||20;
+  if(!isB())return;
+  if(!confirm('Se va a descargar un respaldo (ZIP) con datos y fotos de los casos de más de '+dias+' días.\n\nEs mejor hacerlo desde un computador y con buena conexión. ¿Continuar?'))return;
+  bxBackupBusy(true);
+  mostrarToast('Buscando casos de más de '+dias+' días...');
+  var limite=Date.now()-dias*864e5;
+  window._getDocs(window._q(window._col(window._db,'novedades'),window._where('creadoEn','<',limite))).then(function(snap){
+    var casos=snap.docs.map(function(d){var n=d.data();n._id=d.id;return n;}).filter(function(n){
+      return (n.fotos&&n.fotos.length)||(n.fotosOL&&n.fotosOL.length)||(n.fotosEntrega&&n.fotosEntrega.length);
+    }).sort(function(a,b){return (a.creadoEn||0)-(b.creadoEn||0);});
+    if(!casos.length){mostrarToast('No hay casos de más de '+dias+' días con fotos. Nada que respaldar.');bxBackupBusy(false);return;}
+    var POR_ZIP=100,partes=Math.ceil(casos.length/POR_ZIP);
+    bxCargarJSZip(function(){bxArmarZips(casos,POR_ZIP,partes,0);});
+  }).catch(function(e){mostrarToast('Error: '+e.message);bxBackupBusy(false);});
+}
+function bxArmarZips(casos,porZip,partes,i){
+  if(i>=partes){mostrarToast('✅ Respaldo listo: '+casos.length+' casos en '+partes+(partes>1?' archivos ZIP':' archivo ZIP')+'. Guárdalos antes de comprimir.');bxBackupBusy(false);return;}
+  var lote=casos.slice(i*porZip,(i+1)*porZip);
+  mostrarToast('Armando ZIP '+(i+1)+' de '+partes+'...');
+  setTimeout(function(){
+    var zip=new JSZip(),rows=[['ID','Fecha','Responsable','Placa','N Transporte','Cliente','SKU','Producto','Cantidad','Motivo','Cambio y Entrega','Estado','Observaciones','Fotos (carpeta)','N° fotos']];
+    lote.forEach(function(n){
+      var carpeta=bxSafe(n.id||n._id)+'_'+bxSafe(n.cliente);
+      var cnt=0;
+      [['fotos','Evidencia'],['fotosOL','OL'],['fotosEntrega','Entrega']].forEach(function(g){
+        (n[g[0]]||[]).forEach(function(u,k){
+          if(typeof u!=='string')return;
+          var m=u.match(/^data:image\/(\w+);base64,(.*)$/);
+          var ext=m?(m[1]==='jpeg'?'jpg':m[1]):'jpg',b64=m?m[2]:u;
+          zip.file('fotos/'+carpeta+'/'+g[1]+'_'+(k+1)+'.'+ext,b64,{base64:true});cnt++;
+        });
+      });
+      rows.push([n.id||n._id,n.fecha||'',n.responsable||n.supervisorNombre||'',n.placa||'',n.nTransporte||'',n.cliente||'',n.sku||'',n.producto||'',n.cantidad||'',getMot(n),n.cambioEntrega==='si'?'Si':'No',EST_LABEL[n.estado]||n.estado||'',n.obs||'','fotos/'+carpeta,cnt]);
+    });
+    var wb=XLSX.utils.book_new(),ws=XLSX.utils.aoa_to_sheet(rows);
+    ws['!cols']=[{wch:12},{wch:20},{wch:18},{wch:10},{wch:14},{wch:20},{wch:8},{wch:25},{wch:8},{wch:18},{wch:12},{wch:18},{wch:30},{wch:34},{wch:9}];
+    XLSX.utils.book_append_sheet(wb,ws,'Casos');
+    zip.file('casos.xlsx',XLSX.write(wb,{type:'array',bookType:'xlsx'}));
+    zip.generateAsync({type:'blob',compression:'STORE'}).then(function(blob){
+      var fecha=new Date().toISOString().slice(0,10);
+      var a=document.createElement('a');
+      a.href=URL.createObjectURL(blob);
+      a.download='Bavaria_DQI_Respaldo_con_fotos_'+fecha+(partes>1?'_parte'+(i+1)+'de'+partes:'')+'.zip';
+      document.body.appendChild(a);a.click();document.body.removeChild(a);
+      setTimeout(function(){URL.revokeObjectURL(a.href);},60000);
+      setTimeout(function(){bxArmarZips(casos,porZip,partes,i+1);},900);
+    }).catch(function(e){mostrarToast('Error armando el ZIP: '+e.message);bxBackupBusy(false);});
+  },50);
+}
+
 function exportarBackup(){
   mostrarToast('Descargando backup completo...');
   window._getDocs(window._q(window._col(window._db,'novedades'),window._ord('creadoEn','asc'))).then(function(snap){
@@ -2440,7 +2506,7 @@ function cargarRango(desdeTs, cb){
 function comprimirAntiguos(dias){
   dias=dias||20;
   var limiteMs=Date.now()-dias*24*60*60*1000;
-  if(!confirm('Esto va a borrar las fotos (no el resto de datos) de los casos con más de '+dias+' días. ¿Continuar?')) return;
+  if(!confirm('Esto va a borrar las fotos (no el resto de datos) de los casos con más de '+dias+' días. Las fotos NO se pueden recuperar.\n\n¿Ya descargaste el "Backup +20 días con fotos"? Si no, cancela y hazlo primero.\n\n¿Continuar y borrar las fotos?')) return;
   mostrarToast('Buscando casos antiguos...');
   var q=window._q(window._col(window._db,'novedades'),window._where('creadoEn','<',limiteMs));
   window._getDocs(q).then(function(snap){
