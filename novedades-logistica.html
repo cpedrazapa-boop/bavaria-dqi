@@ -601,6 +601,13 @@ label{letter-spacing:.01em}
 .bx-msum{margin:12px 2px;font-size:13px;color:var(--text2)}
 .bx-acts button:disabled{opacity:.45;cursor:not-allowed}
 .bx-mmsg{margin-top:10px;font-size:12px;font-weight:600;color:var(--text2);min-height:16px}
+.bx-hist{border:1px dashed var(--border2);border-radius:14px;padding:14px;margin-bottom:14px;background:linear-gradient(135deg,#F4F8FD,#fff)}
+.bx-hrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.bx-hrow button{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:11px;padding:9px 14px;font-size:12px;font-weight:700;color:#fff;cursor:pointer;font-family:inherit}
+.bx-hrow button:disabled{opacity:.45;cursor:not-allowed}
+.bx-hrow label{font-size:12px;font-weight:700;color:var(--text2)}
+.bx-hrow input{width:auto;padding:8px 12px;font-size:13px}
+.bx-sep{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.7px;color:var(--text3);margin:4px 2px 10px}
 </style>
 </head>
 <body>
@@ -678,6 +685,80 @@ label{letter-spacing:.01em}
   </div>
 </div>
 
+<script type="text/template" id="bxVisorTpl"><!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Explorador DQI - __TAG__</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;background:#faf6f5;color:#1a0808}
+header{position:sticky;top:0;background:#fff;border-bottom:3px solid #E30613;padding:12px 16px;z-index:5;box-shadow:0 4px 18px #3a0a0a14}
+h1{margin:0 0 8px;font-size:18px;color:#E30613}h1 small{color:#8a6a6a;font-weight:600;font-size:12px;margin-left:6px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.bar input,.bar select{padding:9px 12px;border:1px solid #e3d3d3;border-radius:10px;font-size:14px;background:#fff}
+.bar input[type=search]{flex:1;min-width:180px}.bar .f{font-size:12px;padding:9px 12px;border:1px dashed #c9b6b6;border-radius:10px;cursor:pointer;color:#8a6a6a}
+#cnt{font-size:12px;color:#8a6a6a;margin-left:auto}
+main{max-width:980px;margin:16px auto;padding:0 14px}
+.c{background:#fff;border:1px solid #f0e2e2;border-radius:14px;padding:13px 15px;margin-bottom:10px;cursor:pointer;transition:transform .12s,box-shadow .12s}
+.c:hover{transform:translateY(-2px);box-shadow:0 10px 22px #3a0a0a14}.c .h{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.c .h b{font-family:monospace;font-size:12px;color:#8a6a6a}.c .t{font-size:16px;font-weight:700;margin:4px 0}.c .m{font-size:12px;color:#6b4a4a}.c .p{font-size:12px;margin-top:6px;color:#185FA5;font-weight:700}
+.s{font-size:10.5px;font-weight:800;padding:3px 10px;border-radius:20px;background:#8883;color:#555;white-space:nowrap}
+.s-pendiente{background:#C8A84B26;color:#9A7B1F}.s-cerrado{background:#8883;color:#555}.s-rechazado{background:#B423181A;color:#B42318}.s-en_ol{background:#0F8B8D1F;color:#0A6F70}.s-aprobado_bavaria{background:#E306131A;color:#C2000F}.s-aprobado_facturacion{background:#2F7D4F1F;color:#256B41}
+.e{text-align:center;color:#8a6a6a;padding:30px}#more{text-align:center;margin:10px 0 30px}#more button{border:1px solid #e3d3d3;background:#fff;border-radius:20px;padding:9px 22px;font-weight:700;cursor:pointer}
+#ov{position:fixed;inset:0;background:#1a0808aa;display:none;overflow:auto;padding:20px 12px;z-index:20}#md{max-width:760px;margin:0 auto;background:#fff;border-radius:18px;padding:20px;position:relative}
+#x{position:absolute;right:14px;top:12px;border:0;background:#f4eaea;border-radius:50%;width:32px;height:32px;font-size:18px;cursor:pointer}
+.g{display:grid;grid-template-columns:repeat(2,1fr);gap:8px 16px;margin:14px 0}.g div{font-size:13px}.g span{display:block;font-size:10.5px;color:#8a6a6a;text-transform:uppercase;letter-spacing:.5px;font-weight:700}
+h3{font-size:12px;text-transform:uppercase;letter-spacing:.7px;color:#8a6a6a;margin:18px 0 8px}
+.tl{border-left:3px solid #E30613;padding:2px 0 2px 12px;margin:0 0 10px;font-size:13px}.tl small{display:block;color:#8a6a6a}
+.ph{display:flex;flex-wrap:wrap;gap:8px}.ph img{width:150px;height:150px;object-fit:cover;border-radius:12px;cursor:zoom-in;border:1px solid #f0e2e2;background:#f4eaea}
+#lb{position:fixed;inset:0;background:#000d;display:none;align-items:center;justify-content:center;z-index:30;cursor:zoom-out}#lb img{max-width:96vw;max-height:94vh;border-radius:8px}
+@media(max-width:520px){.g{grid-template-columns:1fr}}
+</style></head><body>
+<header><h1>Explorador DQI<small>__TAG__ &middot; sin internet</small></h1>
+<div class="bar"><input type="search" id="q" placeholder="Buscar por placa, cliente, SKU, ID..."><select id="fm"></select><select id="fe"></select>
+<label class="f">+ Agregar otros datos_*.json<input type="file" id="ff" accept=".json" multiple hidden></label><span id="cnt"></span></div></header>
+<main><div id="list"></div><div id="more"></div></main>
+<div id="ov"><div id="md"></div></div><div id="lb"><img id="li" alt=""></div>
+<script>
+window.DQI_DATA=__DQI_DATA__;
+(function(){
+var D=(window.DQI_DATA||[]).slice(),$=function(i){return document.getElementById(i)};
+var E=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+var EST={pendiente:'Pendiente',aprobado_bavaria:'Aprobado Bavaria',aprobado_facturacion:'Aprobado Facturaci\u00f3n',en_almacen:'En almac\u00e9n',en_ol:'Despachado OL',cerrado:'Cerrado',rechazado:'Rechazado'};
+var MES=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+var q='',fe='',fm='',show=60;
+function mk(t){var d=new Date(t);return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)}
+function nf(n){var f=n.f||{};return (f.Evidencia||[]).length+(f.OL||[]).length+(f.Entrega||[]).length}
+function prep(){D.sort(function(a,b){return (b.t||0)-(a.t||0)});D.forEach(function(n,i){n._i=i});
+ var ms={};D.forEach(function(n){if(n.t)ms[mk(n.t)]=1});
+ $('fm').innerHTML='<option value="">Todos los meses</option>'+Object.keys(ms).sort().reverse().map(function(k){var p=k.split('-');return '<option value="'+k+'">'+MES[+p[1]-1]+' '+p[0]+'</option>'}).join('');
+ $('fe').innerHTML='<option value="">Todos los estados</option>'+Object.keys(EST).map(function(k){return '<option value="'+k+'">'+EST[k]+'</option>'}).join('')}
+function lst(){return D.filter(function(n){
+ if(fm&&(!n.t||mk(n.t)!==fm))return false;if(fe&&n.estado!==fe)return false;
+ if(q){var h=(n.id+' '+n.cliente+' '+n.placa+' '+n.sku+' '+n.producto+' '+n.resp+' '+n.nTransporte).toLowerCase();if(h.indexOf(q)<0)return false}return true})}
+function render(){var L=lst();$('cnt').textContent=L.length+' casos';
+ $('list').innerHTML=L.slice(0,show).map(function(n){return '<div class="c" data-i="'+n._i+'"><div class="h"><b>'+E(n.id)+'</b><span class="s s-'+n.estado+'">'+E(EST[n.estado]||n.estado)+'</span></div><div class="t">'+E(n.cliente)+'</div><div class="m">'+E(n.motivo)+' &middot; SKU '+E(n.sku)+' &middot; '+E(n.cantidad)+' und &middot; Placa '+E(n.placa)+' &middot; '+E(n.fecha)+'</div>'+(nf(n)?'<div class="p">'+nf(n)+' foto(s)</div>':'')+'</div>'}).join('')||'<div class="e">Sin resultados</div>';
+ $('more').innerHTML=L.length>show?'<button id="mb">Mostrar m\u00e1s ('+(L.length-show)+')</button>':''}
+function det(n){var f=n.f||{};
+ var ph=['Evidencia','OL','Entrega'].filter(function(g){return (f[g]||[]).length}).map(function(g){return '<h3>Fotos '+g+'</h3><div class="ph">'+f[g].map(function(p){return '<img loading="lazy" src="'+E(p)+'" data-src="'+E(p)+'" alt="">'}).join('')+'</div>'}).join('');
+ var tl=(n.tl||[]).map(function(e){return '<div class="tl"><b>'+E(e.a)+'</b><small>'+E(e.ts)+(e.por?' &middot; '+E(e.por):'')+'</small>'+(e.n?'<div>'+E(e.n)+'</div>':'')+'</div>'}).join('');
+ $('md').innerHTML='<button id="x">&times;</button><b style="font-family:monospace;color:#8a6a6a">'+E(n.id)+'</b> <span class="s s-'+n.estado+'">'+E(EST[n.estado]||n.estado)+'</span><h2 style="margin:6px 0 0">'+E(n.cliente)+'</h2>'+
+ '<div class="g"><div><span>Fecha</span>'+E(n.fecha)+'</div><div><span>Motivo</span>'+E(n.motivo)+'</div><div><span>Placa</span>'+E(n.placa)+'</div><div><span>N\u00ba transporte</span>'+E(n.nTransporte)+'</div><div><span>SKU</span>'+E(n.sku)+'</div><div><span>Producto</span>'+E(n.producto)+'</div><div><span>Cantidad</span>'+E(n.cantidad)+'</div><div><span>Cambio y entrega</span>'+E(n.cambio)+'</div><div><span>Responsable</span>'+E(n.resp)+'</div></div>'+
+ (n.obs?'<h3>Observaciones</h3><div style="font-size:14px">'+E(n.obs)+'</div>':'')+ph+(tl?'<h3>Historial</h3>'+tl:'');
+ $('ov').style.display='block';$('ov').scrollTop=0}
+document.addEventListener('click',function(e){var t=e.target;
+ var c=t.closest&&t.closest('.c');if(c){det(D[+c.getAttribute('data-i')]);return}
+ if(t.id==='x'||t.id==='ov'){$('ov').style.display='none';return}
+ if(t.tagName==='IMG'&&t.getAttribute('data-src')){$('li').src=t.getAttribute('data-src');$('lb').style.display='flex';return}
+ if(t.id==='lb'||t.id==='li'){$('lb').style.display='none';return}
+ if(t.id==='mb'){show+=60;render()}});
+$('q').addEventListener('input',function(){q=this.value.trim().toLowerCase();show=60;render()});
+$('fm').addEventListener('change',function(){fm=this.value;show=60;render()});
+$('fe').addEventListener('change',function(){fe=this.value;show=60;render()});
+$('ff').addEventListener('change',function(){var fs=[].slice.call(this.files),k=0;fs.forEach(function(fl){var r=new FileReader();r.onload=function(){try{var a=JSON.parse(r.result),ids={};D.forEach(function(n){ids[n.id]=1});a.forEach(function(n){if(!ids[n.id])D.push(n)})}catch(x){}if(++k===fs.length){prep();render()}};r.readAsText(fl)})});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'){$('lb').style.display='none';$('ov').style.display='none'}});
+prep();render();
+})();
+<\/script>
+</body></html>
+</script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import { getFirestore, collection, addDoc, doc, updateDoc, deleteDoc, getDocs, onSnapshot, query, orderBy, limit, where } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
@@ -906,8 +987,6 @@ document.getElementById('contentArea').addEventListener('click', function(e){
   if(repBtn){reportesV(document.getElementById('contentArea'));return;}
   var backupBtn=e.target.closest('#btnBackupAll');
   if(backupBtn){exportarBackup();return;}
-  var bfBtn=e.target.closest('#btnBackupFotos');
-  if(bfBtn){exportarBackupFotos();return;}
   var comprimirBtn=e.target.closest('#btnComprimirAntiguos');
   if(comprimirBtn){comprimirAntiguos();return;}
   var masBtn=e.target.closest('#btnCargarMasNovs');
@@ -2235,6 +2314,7 @@ function bxWire(){
       document.getElementById('bxTblCard').scrollIntoView({behavior:'smooth',block:'start'});return;
     }
     if(e.target.closest('#btnMant')){var mb=document.getElementById('bxMant');if(mb)mb.scrollIntoView({behavior:'smooth',block:'start'});return;}
+    if(e.target.closest('#bxHBtn')){bxHistorico();return;}
     if(e.target.closest('#bxMScan')){bxMantScan();return;}
     if(e.target.closest('#bxMBackup')){bxMantBackup();return;}
     if(e.target.closest('#bxMComp')){bxMantCompress();return;}
@@ -2247,6 +2327,7 @@ function bxWire(){
   });
   root.addEventListener('change',function(e){
     var t=e.target;
+    if(t.id==='bxHDate'){bxM.hdate=t.value;return;}
     if(t.id==='bxMAll'){Object.keys((bxM.scan&&bxM.scan.groups)||{}).forEach(function(k){bxM.sel[k]=t.checked;});bxMantRender();return;}
     if(t.getAttribute&&t.getAttribute('data-mm')){bxM.sel[t.getAttribute('data-mm')]=t.checked;bxMantRender();}
   });
@@ -2414,77 +2495,70 @@ function exportarExcel(){
 }
 
 
-// ── BACKUP CON FOTOS (casos de más de N días) ──────────────
-// Genera uno o varios ZIP: cada uno trae un Excel con los datos y una carpeta por caso con sus fotos (.jpg).
-function bxCargarJSZip(cb){
+// ── RESPALDO CON FOTOS + EXPLORADOR OFFLINE ────────────────
+// Cada ZIP trae: casos.xlsx, fotos/<caso>/*.jpg, datos_*.json y un Explorar_*.html que se abre sin internet.
+function bxCargarJSZip(cb,err){
   if(window.JSZip){cb();return;}
   var s=document.createElement('script');
   s.src='https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js';
   s.onload=cb;
-  s.onerror=function(){mostrarToast('No se pudo cargar el compresor ZIP. Revisa tu conexión.');bxBackupBusy(false);};
+  s.onerror=function(){mostrarToast('No se pudo cargar el compresor ZIP. Revisa tu conexión.');if(err)err();};
   document.head.appendChild(s);
 }
-function bxBackupBusy(on){
-  var b=document.getElementById('btnBackupFotos');if(b){b.disabled=on;b.style.opacity=on?.6:1;}
-  if(!on&&bx.afterBackup){var fn=bx.afterBackup;bx.afterBackup=null;var ok=bx.backupOk;bx.backupOk=false;fn(ok);}
-}
 function bxSafe(s){return String(s||'').replace(/[^A-Za-z0-9 _.-]/g,'').trim().replace(/\s+/g,'_').slice(0,40)||'x';}
-function exportarBackupFotos(dias){
-  dias=dias||20;
-  if(!isB())return;
-  if(!confirm('Se va a descargar un respaldo (ZIP) con datos y fotos de los casos de más de '+dias+' días.\n\nEs mejor hacerlo desde un computador y con buena conexión. ¿Continuar?'))return;
-  bxBackupBusy(true);
-  mostrarToast('Buscando casos de más de '+dias+' días...');
-  var limite=Date.now()-dias*864e5;
-  window._getDocs(window._q(window._col(window._db,'novedades'),window._where('creadoEn','<',limite))).then(function(snap){
-    var casos=snap.docs.map(function(d){var n=d.data();n._id=d.id;return n;}).filter(function(n){
-      return (n.fotos&&n.fotos.length)||(n.fotosOL&&n.fotosOL.length)||(n.fotosEntrega&&n.fotosEntrega.length);
-    }).sort(function(a,b){return (a.creadoEn||0)-(b.creadoEn||0);});
-    if(!casos.length){mostrarToast('No hay casos de más de '+dias+' días con fotos. Nada que respaldar.');bxBackupBusy(false);return;}
-    var POR_ZIP=100,partes=Math.ceil(casos.length/POR_ZIP);
-    bxCargarJSZip(function(){bxArmarZips(casos,POR_ZIP,partes,0);});
-  }).catch(function(e){mostrarToast('Error: '+e.message);bxBackupBusy(false);});
+function bxVisorHtml(json,name){
+  var tpl=document.getElementById('bxVisorTpl').textContent.replace(/<\\\/script/g,'</script');
+  var safe=json.replace(/</g,'\\u003c').replace(/\u2028/g,'\\u2028').replace(/\u2029/g,'\\u2029');
+  return tpl.replace(/__TAG__/g,name).replace('__DQI_DATA__',function(){return safe;});
 }
-function bxArmarZips(casos,porZip,partes,i){
-  if(i>=partes){mostrarToast('✅ Respaldo listo: '+casos.length+' casos en '+partes+(partes>1?' archivos ZIP':' archivo ZIP')+'. Guárdalos antes de comprimir.');bx.backupOk=true;bxBackupBusy(false);return;}
-  var lote=casos.slice(i*porZip,(i+1)*porZip);
-  mostrarToast('Armando ZIP '+(i+1)+' de '+partes+'...');
-  setTimeout(function(){
-    var zip=new JSZip(),rows=[['ID','Fecha','Responsable','Placa','N Transporte','Cliente','SKU','Producto','Cantidad','Motivo','Cambio y Entrega','Estado','Observaciones','Fotos (carpeta)','N° fotos']];
-    lote.forEach(function(n){
-      var carpeta=bxSafe(n.id||n._id)+'_'+bxSafe(n.cliente);
-      var cnt=0;
-      [['fotos','Evidencia'],['fotosOL','OL'],['fotosEntrega','Entrega']].forEach(function(g){
-        (n[g[0]]||[]).forEach(function(u,k){
-          if(typeof u!=='string')return;
-          var m=u.match(/^data:image\/(\w+);base64,(.*)$/);
-          var ext=m?(m[1]==='jpeg'?'jpg':m[1]):'jpg',b64=m?m[2]:u;
-          zip.file('fotos/'+carpeta+'/'+g[1]+'_'+(k+1)+'.'+ext,b64,{base64:true});cnt++;
-        });
-      });
-      rows.push([n.id||n._id,n.fecha||'',n.responsable||n.supervisorNombre||'',n.placa||'',n.nTransporte||'',n.cliente||'',n.sku||'',n.producto||'',n.cantidad||'',getMot(n),n.cambioEntrega==='si'?'Si':'No',EST_LABEL[n.estado]||n.estado||'',n.obs||'','fotos/'+carpeta,cnt]);
-    });
-    var wb=XLSX.utils.book_new(),ws=XLSX.utils.aoa_to_sheet(rows);
-    ws['!cols']=[{wch:12},{wch:20},{wch:18},{wch:10},{wch:14},{wch:20},{wch:8},{wch:25},{wch:8},{wch:18},{wch:12},{wch:18},{wch:30},{wch:34},{wch:9}];
-    XLSX.utils.book_append_sheet(wb,ws,'Casos');
-    zip.file('casos.xlsx',XLSX.write(wb,{type:'array',bookType:'xlsx'}));
-    zip.generateAsync({type:'blob',compression:'STORE'}).then(function(blob){
-      var fecha=new Date().toISOString().slice(0,10);
-      var a=document.createElement('a');
-      a.href=URL.createObjectURL(blob);
-      a.download='Bavaria_DQI_Respaldo_con_fotos_'+(bx.zipTag?bx.zipTag+'_':'')+fecha+(partes>1?'_parte'+(i+1)+'de'+partes:'')+'.zip';
-      document.body.appendChild(a);a.click();document.body.removeChild(a);
-      setTimeout(function(){URL.revokeObjectURL(a.href);},60000);
-      setTimeout(function(){bxArmarZips(casos,porZip,partes,i+1);},900);
-    }).catch(function(e){mostrarToast('Error armando el ZIP: '+e.message);bxBackupBusy(false);});
-  },50);
+function bxZipCasos(casos,tag,done){
+  bxCargarJSZip(function(){
+    var POR=100,partes=Math.ceil(casos.length/POR);
+    (function sig(i){
+      if(i>=partes){done(true);return;}
+      var lote=casos.slice(i*POR,(i+1)*POR),name=tag+(partes>1?'_parte'+(i+1)+'de'+partes:'');
+      var el=document.getElementById('bxMMsg');if(el)el.textContent='Armando ZIP '+name+' ('+(i+1)+' de '+partes+')…';
+      setTimeout(function(){
+        try{
+          var zip=new JSZip(),datos=[];
+          var rows=[['ID','Fecha','Responsable','Placa','N Transporte','Cliente','SKU','Producto','Cantidad','Motivo','Cambio y Entrega','Estado','Observaciones','Carpeta de fotos','N° fotos']];
+          lote.forEach(function(n){
+            var carpeta=bxSafe(n.id||n._id)+'_'+bxSafe(n.cliente),f={Evidencia:[],OL:[],Entrega:[]},cnt=0;
+            [['fotos','Evidencia'],['fotosOL','OL'],['fotosEntrega','Entrega']].forEach(function(g){
+              (n[g[0]]||[]).forEach(function(u,k){
+                if(typeof u!=='string')return;
+                var m=u.match(/^data:image\/(\w+);base64,(.*)$/),ext=m?(m[1]==='jpeg'?'jpg':m[1]):'jpg',b64=m?m[2]:u,p='fotos/'+carpeta+'/'+g[1]+'_'+(k+1)+'.'+ext;
+                zip.file(p,b64,{base64:true});f[g[1]].push(p);cnt++;
+              });
+            });
+            rows.push([n.id||n._id,n.fecha||'',n.responsable||n.supervisorNombre||'',n.placa||'',n.nTransporte||'',n.cliente||'',n.sku||'',n.producto||'',n.cantidad||'',getMot(n),n.cambioEntrega==='si'?'Si':'No',EST_LABEL[n.estado]||n.estado||'',n.obs||'',cnt?'fotos/'+carpeta:'',cnt]);
+            datos.push({id:n.id||n._id,fecha:n.fecha||'',t:n.creadoEn||0,cliente:n.cliente||'',placa:n.placa||'',sku:n.sku||'',producto:n.producto||'',cantidad:n.cantidad||'',motivo:getMot(n),cambio:n.cambioEntrega==='si'?'Si':'No',estado:n.estado||'',resp:n.responsable||n.supervisorNombre||'',nTransporte:n.nTransporte||'',obs:n.obs||'',
+              tl:(n.tl||[]).map(function(e){return {a:e.a||'',por:e.por||'',ts:e.ts||'',n:e.n||''};}),f:f});
+          });
+          var wb=XLSX.utils.book_new(),ws=XLSX.utils.aoa_to_sheet(rows);
+          ws['!cols']=[{wch:12},{wch:20},{wch:18},{wch:10},{wch:14},{wch:20},{wch:8},{wch:25},{wch:8},{wch:18},{wch:12},{wch:18},{wch:30},{wch:34},{wch:9}];
+          XLSX.utils.book_append_sheet(wb,ws,'Casos');
+          zip.file('casos.xlsx',XLSX.write(wb,{type:'array',bookType:'xlsx'}));
+          var json=JSON.stringify(datos);
+          zip.file('datos_'+name+'.json',json);
+          zip.file('Explorar_'+name+'.html',bxVisorHtml(json,name));
+          zip.generateAsync({type:'blob',compression:'STORE'}).then(function(blob){
+            var a=document.createElement('a');
+            a.href=URL.createObjectURL(blob);a.download='Bavaria_DQI_Respaldo_'+name+'.zip';
+            document.body.appendChild(a);a.click();document.body.removeChild(a);
+            setTimeout(function(){URL.revokeObjectURL(a.href);},60000);
+            setTimeout(function(){sig(i+1);},900);
+          }).catch(function(e){mostrarToast('Error armando el ZIP: '+e.message);done(false);});
+        }catch(e){mostrarToast('Error armando el ZIP: '+e.message);done(false);}
+      },50);
+    })(0);
+  },function(){done(false);});
 }
-
 
 // ── MANTENIMIENTO DE FOTOS POR MES ─────────────────────────
 // Muestra qué meses tienen casos (de más de 20 días) que aún guardan fotos,
 // permite elegir meses, descargar el respaldo y luego comprimir solo esos meses.
-var bxM={scan:null,sel:{},backed:{},busy:false,msg:''};
+var bxM={scan:null,sel:{},backed:{},busy:false,msg:'',hdate:'2026-10-31'};
 var BX_MESES=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
 function bxMKey(ts){var d=new Date(ts);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');}
 function bxMLabel(k){var p=k.split('-');return BX_MESES[+p[1]-1]+' '+p[0];}
@@ -2517,14 +2591,51 @@ function bxMantFetch(keys){
 }
 function bxMantBackup(){
   var keys=bxSelKeys();if(!keys.length||bxM.busy)return;
-  if(!confirm('Se descargará un respaldo (ZIP) con datos y fotos de: '+keys.map(bxMLabel).join(', ')+'.\n\nEs mejor hacerlo desde un computador y con buena conexión. ¿Continuar?'))return;
-  bxM.busy=true;bxM.msg='Descargando casos de '+keys.length+(keys.length>1?' meses':' mes')+'…';bxMantRender();
-  bxMantFetch(keys).then(function(casos){
-    if(!casos.length){bxM.busy=false;bxM.msg='No se encontraron fotos en esos meses.';bxMantRender();return;}
-    bx.zipTag=keys.length===1?keys[0]:keys[0]+'_a_'+keys[keys.length-1];
-    bx.afterBackup=function(ok){bxM.busy=false;bxM.msg='';if(ok)keys.forEach(function(k){bxM.backed[k]=true;});bxMantRender();};
-    bxM.msg='Armando archivos ZIP…';bxMantRender();
-    bxCargarJSZip(function(){var POR=100;bxArmarZips(casos,POR,Math.ceil(casos.length/POR),0);});
+  if(!confirm('Se descargará un respaldo (ZIP, uno o varios por mes) con datos, fotos y un explorador para verlos sin internet: '+keys.map(bxMLabel).join(', ')+'.\n\nEs mejor hacerlo desde un computador y con buena conexión. ¿Continuar?'))return;
+  bxM.busy=true;var i=0,total=0;
+  function sig(){
+    if(i>=keys.length){bxM.busy=false;bxM.msg='✅ Respaldo listo: '+total+' casos. Guarda los ZIP antes de comprimir.';mostrarToast(bxM.msg);bxMantRender();return;}
+    var k=keys[i];bxM.msg='Descargando '+bxMLabel(k)+' ('+(i+1)+' de '+keys.length+')…';bxMantRender();
+    bxMantFetch([k]).then(function(casos){
+      if(!casos.length){i++;sig();return;}
+      total+=casos.length;
+      bxZipCasos(casos,k,function(ok){
+        if(!ok){bxM.busy=false;bxM.msg='El respaldo de '+bxMLabel(k)+' no terminó. Vuelve a intentarlo.';bxMantRender();return;}
+        bxM.backed[k]=true;i++;sig();
+      });
+    }).catch(function(e){bxM.busy=false;bxM.msg='Error: '+e.message;bxMantRender();});
+  }
+  sig();
+}
+// Descarga TODO (con o sin fotos) desde el primer caso hasta una fecha, mes por mes, con explorador offline.
+function bxHistorico(){
+  if(bxM.busy)return;
+  var v=bxM.hdate||'';if(!v){mostrarToast('Elige la fecha límite');return;}
+  var cut=bxInputTs(v)+BX_DAY; // límite exclusivo: inicio del día siguiente
+  if(!confirm('Se descargará TODO lo que esté hasta el '+v.split('-').reverse().join('/')+' (datos + fotos), mes por mes, con un explorador para verlo sin internet.\n\nSe descargarán varios archivos ZIP: acepta las descargas múltiples si el navegador te lo pide. Hazlo desde un computador. ¿Continuar?'))return;
+  bxM.busy=true;bxM.msg='Buscando el caso más antiguo…';bxMantRender();
+  window._getDocs(window._q(window._col(window._db,'novedades'),window._ord('creadoEn','asc'),window._lim(1))).then(function(s0){
+    if(!s0.docs.length){bxM.busy=false;bxM.msg='No hay casos.';bxMantRender();return;}
+    var first=s0.docs[0].data().creadoEn||0;if(!first){bxM.busy=false;bxM.msg='No se pudo determinar la fecha inicial.';bxMantRender();return;}
+    var fd=new Date(first),y=fd.getFullYear(),m=fd.getMonth(),meses=[];
+    while(new Date(y,m,1).getTime()<cut){meses.push([y,m]);m++;if(m>11){m=0;y++;}}
+    var i=0,total=0;
+    (function sig(){
+      if(i>=meses.length){bxM.busy=false;bxM.msg='✅ Histórico listo: '+total+' casos. Guarda los ZIP y descomprímelos en una misma carpeta para explorarlos.';mostrarToast(bxM.msg);bxMantRender();return;}
+      var yy=meses[i][0],mm=meses[i][1],k=yy+'-'+String(mm+1).padStart(2,'0');
+      var from=new Date(yy,mm,1).getTime(),mend=new Date(yy,mm+1,1).getTime(),to=Math.min(mend,cut);
+      bxM.msg='Descargando '+bxMLabel(k)+' ('+(i+1)+' de '+meses.length+')…';bxMantRender();
+      window._getDocs(window._q(window._col(window._db,'novedades'),window._where('creadoEn','>=',from),window._where('creadoEn','<',to))).then(function(snap){
+        var casos=snap.docs.map(function(d){var n=d.data();n._id=d.id;return n;}).sort(function(a,b){return (a.creadoEn||0)-(b.creadoEn||0);});
+        if(!casos.length){i++;sig();return;}
+        total+=casos.length;
+        bxZipCasos(casos,k,function(ok){
+          if(!ok){bxM.busy=false;bxM.msg='Se detuvo en '+bxMLabel(k)+'. Vuelve a intentarlo.';bxMantRender();return;}
+          if(mend<=cut)bxM.backed[k]=true;
+          i++;sig();
+        });
+      }).catch(function(e){bxM.busy=false;bxM.msg='Error: '+e.message;bxMantRender();});
+    })();
   }).catch(function(e){bxM.busy=false;bxM.msg='Error: '+e.message;bxMantRender();});
 }
 function bxMantCompress(){
@@ -2565,6 +2676,8 @@ function bxMantRender(){
   var box=document.getElementById('bxMant');if(!box)return;
   var s=bxM.scan,body='';
   var head='<div class="bx-ch"><div class="bx-ct"><i class="ti ti-photo-cog"></i>Mantenimiento de fotos</div><div class="bx-hint">Casos con más de 20 días que todavía guardan fotos</div></div>';
+  var hist='<div class="bx-hist"><div class="bx-mi"><b>Descargar histórico completo (con fotos)</b><br>Baja todos los casos desde el inicio hasta la fecha que elijas, mes por mes, junto con un <b>explorador</b> para verlos sin internet.</div>'+
+    '<div class="bx-hrow"><label>Hasta el</label><input type="date" id="bxHDate" value="'+(bxM.hdate||'')+'"'+(bxM.busy?' disabled':'')+'><button id="bxHBtn" style="background:linear-gradient(135deg,#185FA5,#124a82)"'+(bxM.busy?' disabled':'')+'><i class="ti ti-cloud-download"></i> Descargar histórico</button></div></div>';
   if(!s){
     body='<div class="bx-mi">Revisa cuántas fotos antiguas hay pendientes por comprimir, agrupadas por mes.</div>'+
       '<div class="bx-acts"><button id="bxMScan" style="background:linear-gradient(135deg,#E30613,#B80510)"'+(bxM.busy?' disabled':'')+'><i class="ti ti-search"></i> Revisar pendientes</button></div>';
@@ -2588,7 +2701,7 @@ function bxMantRender(){
         '</div>';
     }
   }
-  box.innerHTML=head+body+'<div class="bx-mmsg" id="bxMMsg">'+bxE(bxM.msg)+'</div>';
+  box.innerHTML=head+hist+'<div class="bx-sep">Comprimir fotos antiguas por mes</div>'+body+'<div class="bx-mmsg" id="bxMMsg">'+bxE(bxM.msg)+'</div>';
 }
 
 function exportarBackup(){
