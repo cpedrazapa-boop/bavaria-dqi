@@ -1096,7 +1096,20 @@ function cargarMasAllNovs(esInicial){
       var n=buscarNov(currentNovId);
       if(n) renderModal(n);
     }
-  });
+  },function(err){bxSnapError(err);});
+}
+// Aviso visible cuando Firebase no entrega datos (antes la pantalla quedaba vacía sin explicación)
+function bxSnapError(err){
+  try{console.error('Firestore:',err);}catch(e){}
+  var code=(err&&err.code)||'',msg=(err&&err.message)||String(err||'');
+  var txt;
+  if(/resource-exhausted|quota/i.test(code+' '+msg))txt='Se alcanzó el límite diario de lecturas de Firebase (plan gratis). Se restablece solo a las 3:00 a. m. (hora de Colombia).';
+  else if(/permission-denied/i.test(code))txt='Firebase negó el permiso de lectura. Revisa las reglas de Firestore.';
+  else if(/unavailable|network|offline/i.test(code+' '+msg))txt='Sin conexión con Firebase. Revisa tu internet e intenta de nuevo.';
+  else txt='Firebase no respondió ('+(code||'error')+').';
+  var el=document.getElementById('fbErr');
+  if(!el){el=document.createElement('div');el.id='fbErr';el.style.cssText='position:fixed;top:0;left:0;right:0;z-index:99999;background:#B42318;color:#fff;padding:12px 16px;font:600 13px/1.4 Inter,system-ui,sans-serif;text-align:center;box-shadow:0 4px 16px #0004';document.body.appendChild(el);}
+  el.innerHTML='⚠️ '+txt+'<br><small style="opacity:.85;font-weight:500">'+String(code+' · '+msg).replace(/[<>&]/g,'')+'</small>';
 }
 
 // Botón "Cargar más" en la lista: pide 50 registros adicionales.
